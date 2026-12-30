@@ -89,6 +89,41 @@ namespace KutuphaneOtomasyonu.DataAccess
             }
         }
 
+        public void GirisBilgileriniGuncelle(int id, string yeniKullaniciAdi, string mevcutSifre, string yeniSifre)
+        {
+            string mevcutHash = DatabaseHelper.HashSifre(mevcutSifre);
+            using (var conn = DatabaseHelper.GetConnection())
+            {
+                using (var kontrolCmd = new SQLiteCommand("SELECT COUNT(*) FROM Kullanicilar WHERE Id = @id AND SifreHash = @hash", conn))
+                {
+                    kontrolCmd.Parameters.AddWithValue("@id", id);
+                    kontrolCmd.Parameters.AddWithValue("@hash", mevcutHash);
+                    if (Convert.ToInt32(kontrolCmd.ExecuteScalar()) == 0)
+                        throw new Exception("Mevcut şifreniz hatalı!");
+                }
+
+                using (var kadiKontrol = new SQLiteCommand("SELECT COUNT(*) FROM Kullanicilar WHERE KullaniciAdi = @kadi AND Id != @id", conn))
+                {
+                    kadiKontrol.Parameters.AddWithValue("@kadi", yeniKullaniciAdi.Trim());
+                    kadiKontrol.Parameters.AddWithValue("@id", id);
+                    if (Convert.ToInt32(kadiKontrol.ExecuteScalar()) > 0)
+                        throw new Exception("Bu kullanıcı adı zaten kullanılıyor.");
+                }
+
+                string yeniHash = string.IsNullOrWhiteSpace(yeniSifre)
+                    ? mevcutHash
+                    : DatabaseHelper.HashSifre(yeniSifre);
+
+                using (var updateCmd = new SQLiteCommand("UPDATE Kullanicilar SET KullaniciAdi = @kadi, SifreHash = @hash WHERE Id = @id", conn))
+                {
+                    updateCmd.Parameters.AddWithValue("@kadi", yeniKullaniciAdi.Trim());
+                    updateCmd.Parameters.AddWithValue("@hash", yeniHash);
+                    updateCmd.Parameters.AddWithValue("@id", id);
+                    updateCmd.ExecuteNonQuery();
+                }
+            }
+        }
+
         private Kullanici Map(SQLiteDataReader r)
         {
             return new Kullanici

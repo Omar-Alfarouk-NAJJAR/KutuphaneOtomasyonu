@@ -64,6 +64,12 @@ namespace KutuphaneOtomasyonu
             pnlMenu.Controls.Add(MenuButonuOlustur("  🔄  Ödünç / İade", y, (s, e) => IcerikYukle(new OduncControl(), "Ödünç / İade İşlemleri")));
             y += 50;
             pnlMenu.Controls.Add(MenuButonuOlustur("  🤖  Yapay Zeka Asistanı", y, (s, e) => IcerikYukle(new YapayZekaControl(), "Yapay Zeka Asistanı")));
+            y += 50;
+            pnlMenu.Controls.Add(MenuButonuOlustur("  ⚙️  Admin Ayarları", y, (s, e) =>
+            {
+                using (var frm = new AdminAyarlariForm())
+                    frm.ShowDialog(this);
+            }));
 
             // Çıkış butonu en altta sabit
             var btnCikis = MenuButonuOlustur("  🚪  Çıkış Yap", 0, (s, e) => Application.Exit(), Color.FromArgb(155, 44, 44));
