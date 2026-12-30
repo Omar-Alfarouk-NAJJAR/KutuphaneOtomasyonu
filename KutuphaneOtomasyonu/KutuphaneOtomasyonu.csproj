@@ -58,6 +58,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DataAccess\DatabaseHelper.cs" />
+    <Compile Include="DataAccess\IRepository.cs" />
+    <Compile Include="DataAccess\KategoriRepository.cs" />
+    <Compile Include="DataAccess\KitapRepository.cs" />
+    <Compile Include="DataAccess\KullaniciRepository.cs" />
+    <Compile Include="DataAccess\OduncRepository.cs" />
+    <Compile Include="DataAccess\UyeRepository.cs" />
     <Compile Include="Entities\BaseEntity.cs" />
     <Compile Include="Entities\Kategori.cs" />
     <Compile Include="Entities\Kisi.cs" />
@@ -102,7 +109,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Business\" />
-    <Folder Include="DataAccess\" />
     <Folder Include="Forms\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
