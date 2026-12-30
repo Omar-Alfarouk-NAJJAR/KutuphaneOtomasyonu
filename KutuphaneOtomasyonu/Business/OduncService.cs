@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SQLite;
+using System.Globalization;
 using System.Linq;
 using KutuphaneOtomasyonu.DataAccess;
 using KutuphaneOtomasyonu.Entities;
@@ -20,7 +22,49 @@ namespace KutuphaneOtomasyonu.Business
         private readonly UyeRepository _uyeRepo = new UyeRepository();
         private readonly OduncRepository _oduncRepo = new OduncRepository();
 
-        private const decimal GunlukGecikmeCezasi = 5.0m; // Günlük 5 TL
+        private const string GunlukCezaAnahtari = "GunlukGecikmeCezasi";
+        private const decimal VarsayilanGunlukCeza = 5.0m;
+
+        public OduncService()
+        {
+            AyarlarTablosunuOlustur();
+        }
+
+        private void AyarlarTablosunuOlustur()
+        {
+            using (var conn = DatabaseHelper.GetConnection())
+            using (var cmd = new SQLiteCommand("CREATE TABLE IF NOT EXISTS Ayarlar (Anahtar TEXT PRIMARY KEY, Deger TEXT)", conn))
+            {
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public decimal GetGunlukCeza()
+        {
+            using (var conn = DatabaseHelper.GetConnection())
+            using (var cmd = new SQLiteCommand("SELECT Deger FROM Ayarlar WHERE Anahtar = @anahtar", conn))
+            {
+                cmd.Parameters.AddWithValue("@anahtar", GunlukCezaAnahtari);
+                var sonuc = cmd.ExecuteScalar();
+                if (sonuc != null && decimal.TryParse(sonuc.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal tutar))
+                    return tutar;
+            }
+            return VarsayilanGunlukCeza;
+        }
+
+        public void SetGunlukCeza(decimal yeniTutar)
+        {
+            if (yeniTutar < 0)
+                throw new ArgumentException("Günlük ceza tutarı 0'dan küçük olamaz.");
+
+            using (var conn = DatabaseHelper.GetConnection())
+            using (var cmd = new SQLiteCommand("INSERT OR REPLACE INTO Ayarlar (Anahtar, Deger) VALUES (@anahtar, @deger)", conn))
+            {
+                cmd.Parameters.AddWithValue("@anahtar", GunlukCezaAnahtari);
+                cmd.Parameters.AddWithValue("@deger", yeniTutar.ToString(CultureInfo.InvariantCulture));
+                cmd.ExecuteNonQuery();
+            }
+        }
 
         public void KitapOduncVer(int kitapId, int uyeId, int gunSayisi = 14, DateTime? oduncTarihi = null)
         {
@@ -64,7 +108,7 @@ namespace KutuphaneOtomasyonu.Business
 
             islem.IadeTarihi = DateTime.Now;
             int gecikmeGunu = islem.GecikmeGunuHesapla();
-            decimal ceza = gecikmeGunu * GunlukGecikmeCezasi;
+            decimal ceza = gecikmeGunu * GetGunlukCeza();
 
             islem.CezaTutari = ceza;
             islem.Durum = "İade Edildi";

@@ -2,9 +2,11 @@
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using DevExpress.Data;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
 using KutuphaneOtomasyonu.Business;
 using KutuphaneOtomasyonu.DataAccess;
@@ -24,7 +26,7 @@ namespace KutuphaneOtomasyonu.Forms
 
         private LookUpEdit lkpUye, lkpKitap;
         private DateEdit dtpOduncTarihi;
-        private SpinEdit spnGun;
+        private SpinEdit spnGun, spnGunlukCeza;
         private CheckEdit chkSadeceAktif;
 
         private int _seciliIslemId = 0;
@@ -147,6 +149,28 @@ namespace KutuphaneOtomasyonu.Forms
 
             pnlForm.Controls.AddRange(new Control[] { btnTemizle, btnPdf });
 
+            // Günlük Ceza Ayarı (Admin)
+            y += 54;
+            pnlForm.Controls.Add(YeniLabel("Günlük Gecikme Cezası (TL):", y));
+            spnGunlukCeza = new SpinEdit
+            {
+                Location = new Point(14, y + 20),
+                Size = new Size(185, 26)
+            };
+            spnGunlukCeza.Properties.MinValue = 0;
+            spnGunlukCeza.Properties.MaxValue = 1000;
+            spnGunlukCeza.Value = _oduncService.GetGunlukCeza();
+            pnlForm.Controls.Add(spnGunlukCeza);
+
+            var btnCezaKaydet = new SimpleButton
+            {
+                Text = "Kaydet",
+                Location = new Point(206, y + 20),
+                Size = new Size(98, 26)
+            };
+            btnCezaKaydet.Click += BtnCezaKaydet_Click;
+            pnlForm.Controls.Add(btnCezaKaydet);
+
             // Sağ Tablo Paneli
             gridOduncler = new GridControl { Dock = DockStyle.Fill };
             gridView = new GridView(gridOduncler);
@@ -164,6 +188,7 @@ namespace KutuphaneOtomasyonu.Forms
             gridView.FocusRectStyle = DrawFocusRectStyle.None;
             gridView.OptionsFind.AlwaysVisible = true;
             gridView.CustomDrawRowIndicator += GridView_CustomDrawRowIndicator;
+            gridView.CustomUnboundColumnData += GridView_CustomUnboundColumnData;
             gridView.RowClick += (s, e) => GridView_RowClick(e);
 
             var pnlGrid = new PanelControl
@@ -188,6 +213,16 @@ namespace KutuphaneOtomasyonu.Forms
             }
         }
 
+        private void GridView_CustomUnboundColumnData(object sender, CustomColumnDataEventArgs e)
+        {
+            if (e.Column.FieldName == "GecikmeGunu" && e.IsGetData)
+            {
+                var islem = e.Row as OduncIslem;
+                if (islem != null)
+                    e.Value = islem.GecikmeGunuHesapla();
+            }
+        }
+
         private LabelControl YeniLabel(string text, int y) => new LabelControl { Text = text, Location = new Point(14, y) };
 
         private void ListeleriYukle()
@@ -207,6 +242,7 @@ namespace KutuphaneOtomasyonu.Forms
 
         private void IslemleriYukle()
         {
+            decimal gunlukCeza = _oduncService.GetGunlukCeza();
             var liste = _oduncRepo.GetAll();
             if (chkSadeceAktif.Checked)
                 liste = liste.Where(x => x.IadeTarihi == null).ToList();
@@ -216,14 +252,19 @@ namespace KutuphaneOtomasyonu.Forms
                 if (item.Durum == "Ödünçte")
                 {
                     int gecikme = item.GecikmeGunuHesapla();
-                    if (gecikme > 0)
-                        item.CezaTutari = gecikme * 5.0m;
+                    item.CezaTutari = gecikme > 0 ? gecikme * gunlukCeza : 0;
                 }
             }
 
             gridOduncler.DataSource = liste;
             gridView.PopulateColumns();
             gridView.OptionsSelection.EnableAppearanceFocusedRow = false;
+
+            if (gridView.Columns["GecikmeGunu"] == null)
+            {
+                var colGecikme = gridView.Columns.AddVisible("GecikmeGunu", "Gecikme (Gün)");
+                colGecikme.UnboundType = UnboundColumnType.Integer;
+            }
 
             string[] gizliSutunlar = { "KitapId", "UyeId", "OlusturmaTarihi" };
             foreach (var col in gizliSutunlar)
@@ -232,14 +273,15 @@ namespace KutuphaneOtomasyonu.Forms
                     gridView.Columns[col].Visible = false;
             }
 
-            SutunAyarla("Id", "İşlem ID", 0, 60);
-            SutunAyarla("UyeAdSoyad", "Üye", 1, 140);
-            SutunAyarla("KitapBaslik", "Kitap", 2, 160);
-            SutunAyarla("OduncTarihi", "Ödünç Tarihi", 3, 100);
-            SutunAyarla("SonTeslimTarihi", "Son Teslim", 4, 100);
-            SutunAyarla("IadeTarihi", "İade Tarihi", 5, 100);
-            SutunAyarla("Durum", "Durum", 6, 85);
-            SutunAyarla("CezaTutari", "Ceza (TL)", 7, 75);
+            SutunAyarla("Id", "İşlem ID", 0, 55);
+            SutunAyarla("UyeAdSoyad", "Üye", 1, 130);
+            SutunAyarla("KitapBaslik", "Kitap", 2, 145);
+            SutunAyarla("OduncTarihi", "Ödünç Tarihi", 3, 95);
+            SutunAyarla("SonTeslimTarihi", "Son Teslim", 4, 95);
+            SutunAyarla("IadeTarihi", "İade Tarihi", 5, 95);
+            SutunAyarla("Durum", "Durum", 6, 80);
+            SutunAyarla("GecikmeGunu", "Gecikme (Gün)", 7, 85);
+            SutunAyarla("CezaTutari", "Ceza (TL)", 8, 75);
 
             gridOduncler.Invalidate();
         }
@@ -273,6 +315,20 @@ namespace KutuphaneOtomasyonu.Forms
 
             int gunFarki = (islem.SonTeslimTarihi.Date - islem.OduncTarihi.Date).Days;
             spnGun.Value = Math.Max(1, Math.Min(60, gunFarki));
+        }
+
+        private void BtnCezaKaydet_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                _oduncService.SetGunlukCeza(spnGunlukCeza.Value);
+                IslemleriYukle();
+                XtraMessageBox.Show($"Günlük gecikme cezası {spnGunlukCeza.Value:0.##} TL olarak güncellendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show(ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void BtnOduncVer_Click(object sender, EventArgs e)

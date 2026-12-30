@@ -98,6 +98,9 @@
     <Compile Include="Forms\UyeYonetimControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Forms\YapayZekaControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Form1.resx">

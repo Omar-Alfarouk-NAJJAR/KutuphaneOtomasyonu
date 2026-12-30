@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
+using KutuphaneOtomasyonu.Business;
 using KutuphaneOtomasyonu.DataAccess;
 using KutuphaneOtomasyonu.Entities;
 
@@ -13,6 +15,8 @@ namespace KutuphaneOtomasyonu.Forms
     public class UyeYonetimControl : XtraUserControl
     {
         private readonly UyeRepository _uyeRepo = new UyeRepository();
+        private readonly OduncRepository _oduncRepo = new OduncRepository();
+        private readonly OduncService _oduncService = new OduncService();
 
         private GridControl gridUyeler;
         private GridView gridView;
@@ -141,7 +145,20 @@ namespace KutuphaneOtomasyonu.Forms
 
         private void UyeleriYukle()
         {
-            gridUyeler.DataSource = _uyeRepo.GetAll();
+            var uyeler = _uyeRepo.GetAll();
+            var aktifOduncler = _oduncRepo.GetAll().Where(o => o.Durum == "Ödünçte").ToList();
+            decimal gunlukCeza = _oduncService.GetGunlukCeza();
+
+            foreach (var uye in uyeler)
+            {
+                decimal canliCeza = aktifOduncler
+                    .Where(o => o.UyeId == uye.Id)
+                    .Sum(o => o.GecikmeGunuHesapla() * gunlukCeza);
+
+                uye.ToplamCeza += canliCeza;
+            }
+
+            gridUyeler.DataSource = uyeler;
             gridView.PopulateColumns();
             gridView.OptionsSelection.EnableAppearanceFocusedRow = false;
 
