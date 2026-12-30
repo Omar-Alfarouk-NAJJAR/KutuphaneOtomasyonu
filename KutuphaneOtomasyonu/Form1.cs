@@ -1,9 +1,10 @@
-﻿using System;
-using System.Drawing;
-using System.Windows.Forms;
-using DevExpress.XtraEditors;
+﻿using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using KutuphaneOtomasyonu.Business;
+using KutuphaneOtomasyonu.Forms;
+using System;
+using System.Drawing;
+using System.Windows.Forms;
 
 namespace KutuphaneOtomasyonu
 {
@@ -56,7 +57,7 @@ namespace KutuphaneOtomasyonu
             int y = 110;
             pnlMenu.Controls.Add(MenuButonuOlustur("  🏠  Ana Sayfa", y, (s, e) => DashboardGoster()));
             y += 50;
-            pnlMenu.Controls.Add(MenuButonuOlustur("  📚  Kitap Yönetimi", y, (s, e) => YakindaMesaji("Kitap Yönetimi")));
+            pnlMenu.Controls.Add(MenuButonuOlustur("  📚  Kitap Yönetimi", y, (s, e) => IcerikYukle(new KitapYonetimControl(), "Kitap Yönetimi")));
             y += 50;
             pnlMenu.Controls.Add(MenuButonuOlustur("  👥  Üye Yönetimi", y, (s, e) => YakindaMesaji("Üye Yönetimi")));
             y += 50;

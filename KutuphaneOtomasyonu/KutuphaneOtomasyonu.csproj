@@ -43,6 +43,8 @@
     <Reference Include="DevExpress.XtraEditors.v26.2" />
     <Reference Include="DevExpress.Printing.v26.2.Core" />
     <Reference Include="DevExpress.Drawing.v26.2" />
+    <Reference Include="DevExpress.XtraGrid.v26.2, Version=26.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL" />
+    <Reference Include="DevExpress.XtraPrinting.v26.2, Version=26.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL" />
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -83,6 +85,9 @@
     </Compile>
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\KitapYonetimControl.cs">
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Forms\LoginForm.cs">
       <SubType>Form</SubType>

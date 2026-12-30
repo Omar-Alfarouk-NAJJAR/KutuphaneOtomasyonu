@@ -14,7 +14,7 @@ namespace KutuphaneOtomasyonu.DataAccess
                 SELECT k.*, c.Ad AS KategoriAdi
                 FROM Kitaplar k
                 LEFT JOIN Kategoriler c ON k.KategoriId = c.Id
-                ORDER BY k.Baslik";
+                ORDER BY k.Id";
 
             using (var conn = DatabaseHelper.GetConnection())
             using (var cmd = new SQLiteCommand(sql, conn))
