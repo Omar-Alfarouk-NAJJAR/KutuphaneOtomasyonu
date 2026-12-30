@@ -22,7 +22,7 @@ namespace KutuphaneOtomasyonu.Business
 
         private const decimal GunlukGecikmeCezasi = 5.0m; // Günlük 5 TL
 
-        public void KitapOduncVer(int kitapId, int uyeId, int gunSayisi = 14)
+        public void KitapOduncVer(int kitapId, int uyeId, int gunSayisi = 14, DateTime? oduncTarihi = null)
         {
             if (gunSayisi <= 0)
                 throw new ArgumentException("Ödünç süresi en az 1 gün olmalıdır.");
@@ -39,12 +39,14 @@ namespace KutuphaneOtomasyonu.Business
             if (!uye.Aktif)
                 throw new Exception("Pasif durumdaki üyeye kitap verilemez.");
 
+            DateTime baslangic = oduncTarihi ?? DateTime.Now;
+
             var islem = new OduncIslem
             {
                 KitapId = kitapId,
                 UyeId = uyeId,
-                OduncTarihi = DateTime.Now,
-                SonTeslimTarihi = DateTime.Now.AddDays(gunSayisi),
+                OduncTarihi = baslangic,
+                SonTeslimTarihi = baslangic.AddDays(gunSayisi),
                 Durum = "Ödünçte"
             };
 

@@ -61,7 +61,7 @@ namespace KutuphaneOtomasyonu
             y += 50;
             pnlMenu.Controls.Add(MenuButonuOlustur("  👥  Üye Yönetimi", y, (s, e) => IcerikYukle(new UyeYonetimControl(), "Üye Yönetimi")));
             y += 50;
-            pnlMenu.Controls.Add(MenuButonuOlustur("  🔄  Ödünç / İade", y, (s, e) => YakindaMesaji("Ödünç / İade")));
+            pnlMenu.Controls.Add(MenuButonuOlustur("  🔄  Ödünç / İade", y, (s, e) => IcerikYukle(new OduncControl(), "Ödünç / İade İşlemleri")));
             y += 50;
             pnlMenu.Controls.Add(MenuButonuOlustur("  🤖  Yapay Zeka Asistanı", y, (s, e) => YakindaMesaji("Yapay Zeka Asistanı")));
 
